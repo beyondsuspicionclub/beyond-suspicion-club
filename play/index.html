@@ -192,6 +192,7 @@ html[lang=en] .face.front{background-image:url(cofre_porta_en.png)}
 .clockbox{display:flex;flex-direction:column;align-items:center;margin-top:6px}
 .clockbox svg{width:min(90vw,365px);height:auto;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible;filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
 .readout{font:500 28px Inter,sans-serif;letter-spacing:.12em;color:var(--gold-hi);margin-top:8px}
+.cardwrap{margin:16px 0 4px;text-align:center}.cardimg{max-width:100%;width:420px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .hintrow{border-top:1px solid var(--line);padding:14px 0}
 .hintrow b{font-weight:400;color:var(--gold-hi);font-size:20px}
 .hintrow .hx{margin:8px 0 0;color:#d8cbb0;font-size:17px}
@@ -233,11 +234,12 @@ footer a{color:var(--gold-hi)}
 <div id="o2"></div><div class="center" id="n2"></div></div></section>
 
 <section class="step locked" id="s3"><h2><span class="n">III.</span><span>O relógio</span><span class="ck">✓ rever</span></h2><div class="body">
+<p class="d">Ajuste o relógio para a hora que as entradas de novembro do diário escondem.</p>
 <div id="mslot3"><div id="mech"><div id="tranca" class="tr"></div><div class="clockbox" id="c3"></div></div></div>
 <div class="center"><button class="go" id="b3">Telegrafar</button></div><div id="o3"></div><div class="center" id="n3"></div></div></section>
 
-<section class="step locked" id="s4"><h2><span class="n">IV.</span><span>O ferrolho</span><span class="ck">✓ rever</span></h2><div class="body">
-<p class="d">A tranca se fechou sozinha. Agora ajuste o mesmo relógio: a que horas Vale regulou a fechadura?</p>
+<section class="step locked" id="s4"><h2><span class="n">IV.</span><span>A planta</span><span class="ck">✓ rever</span></h2><div class="body">
+<p class="d">A tranca voltou à posição. Agora ajuste o mesmo relógio: que hora a planta da fechadura mostra?</p>
 <div id="mslot4"></div>
 <div class="center"><button class="go" id="bp">Telegrafar</button></div><div id="o4p"></div><div class="center" id="n4"></div></div></section>
 
@@ -283,8 +285,8 @@ var TT={
  e1a:['O COFRE NÃO ABRIU STOP SE EU PUDESSE CONFERIR O QUE ESTÁ ERRADO STOP POR ENQUANTO POSSO DIZER QUE ','THE VAULT DID NOT OPEN STOP IF I COULD CHECK WHAT IS WRONG STOP FOR NOW I CAN SAY THAT '],
  e1b:[' DOS CINCO NÚMEROS ESTÃO CERTOS STOP LOWE',' OF THE FIVE NUMBERS ARE RIGHT STOP LOWE'],e1b1:[' DOS CINCO NÚMEROS ESTÃO CERTOS STOP LOWE',' OF THE FIVE NUMBERS IS RIGHT STOP LOWE'],
  e2:['NADA ENCONTRADO ONDE INDICARAM STOP TENTEM OUTRA PALAVRA STOP LOWE','NOTHING FOUND WHERE YOU INDICATED STOP TRY ANOTHER WORD STOP LOWE'],
- e3:['ESSA NÃO PARECE A HORA PROGRAMADA STOP LOWE','THAT DOES NOT LOOK LIKE THE PROGRAMMED HOUR STOP LOWE'],
- e4:['ESSA NÃO É A HORA QUE VALE ESCOLHEU STOP LOWE','THAT IS NOT THE HOUR VALE CHOSE STOP LOWE'],
+ e3:['ESSA NÃO É A HORA QUE AS ENTRADAS ESCONDEM STOP LOWE','THAT IS NOT THE HOUR THE ENTRIES HIDE STOP LOWE'],
+ e4:['ESSA NÃO PARECE A HORA QUE A PLANTA MOSTRA STOP LOWE','THAT DOES NOT LOOK LIKE THE HOUR THE PLAN SHOWS STOP LOWE'],
  e5a:['A ACUSAÇÃO ESTÁ INCOMPLETA STOP RESPONDAM TODAS AS PERGUNTAS STOP LOWE','THE ACCUSATION IS INCOMPLETE STOP ANSWER ALL THE QUESTIONS STOP LOWE'],
  e5n:['O INSPETOR NÃO ESTÁ CONVENCIDO','THE INSPECTOR IS NOT CONVINCED'],
  e5w:['O RELÓGIO NO COLETE DELE NÃO CONCORDA','THE WATCH IN HIS WAISTCOAT DOES NOT AGREE'],
@@ -305,16 +307,17 @@ var TT={
  chestalt:['Baú de couro trancado com um cadeado','Leather chest locked with a padlock'],handle:['Girar a maçaneta do cofre','Turn the vault handle']
 };
 function tt(k){return TT[k][EN?1:0]}
+function cardEl(){var d=document.createElement('div');d.className='cardwrap';var im=document.createElement('img');im.className='cardimg';im.src='cartao_chave.jpg';im.alt=EN?'Card with notes: A at VII, N at II':'Cartão com anotações: A no VII, N no II';d.appendChild(im);return d}
 var DN=EN?['THURSDAY','FRIDAY','SATURDAY','SUNDAY','MONDAY','TUESDAY','WEDNESDAY']:['QUINTA-FEIRA','SEXTA-FEIRA','SÁBADO','DOMINGO','SEGUNDA-FEIRA','TERÇA-FEIRA','QUARTA-FEIRA'];
 function ordn(n){var r=n%100,e=n%10;return n+(r>=11&&r<=13?'TH':e===1?'ST':e===2?'ND':e===3?'RD':'TH')}
 function dline(d){var x=d>30,n=x?d-30:d;return EN?DN[(d-19)%7]+' '+ordn(n)+' '+(x?'DECEMBER':'NOVEMBER'):DN[(d-19)%7]+' '+n+' DE '+(x?'DEZEMBRO':'NOVEMBRO')}
 function remain(d){var l=21-d;return EN?(l>1?l+' DAYS REMAIN':l===1?'ONE DAY REMAINS':l===0?'THE DEADLINE FALLS TODAY':'THE DEADLINE HAS PASSED'):(l>1?'FALTAM '+l+' DIAS':l===1?'FALTA UM DIA PARA O PRAZO':l===0?'O PRAZO VENCE HOJE':'O PRAZO VENCEU')}
-function lostMsg(body){store.err=(store.err||0)+1;save();var d=19+store.err;return dline(d)+' STOP '+body.replace(/ STOP$/,'').replace(/ LOWE$/,'').replace(/ STOP$/,'')+' STOP '+tt('lost')+' STOP '+remain(d)+' STOP LOWE'}
-function okMsg(){var e=store.err||0;return dline(20+e)+' STOP '+tt('okp')+tt(e===0?'ok0':e===1?'ok1':'ok2')+' STOP '+tt('okq')}
-function fixLetter(f){var e=store.err||0,d=20+e,x=d>30,n=x?d-30:d,pv=19+e,pt=['quinta-feira','sexta-feira','sábado','domingo','segunda-feira','terça-feira','quarta-feira'],en=['Thursday','Friday','Saturday','Sunday','Monday','Tuesday','Wednesday'];
+function lostMsg(body){store.err=(store.err||0)+1;save();var d=20+store.err;return dline(d)+' STOP '+body.replace(/ STOP$/,'').replace(/ LOWE$/,'').replace(/ STOP$/,'')+' STOP '+tt('lost')+' STOP '+remain(d)+' STOP LOWE'}
+function okMsg(){var e=store.err||0;return dline(21+e)+' STOP '+tt('okp')+tt(e===0?'ok1':'ok2')+' STOP '+tt('okq')}
+function fixLetter(f){var e=store.err||0,d=21+e,x=d>30,n=x?d-30:d,pv=20+e,pt=['quinta-feira','sexta-feira','sábado','domingo','segunda-feira','terça-feira','quarta-feira'],en=['Thursday','Friday','Saturday','Sunday','Monday','Tuesday','Wednesday'];
  var ex=EN?"The superintendent's deadline had passed and he had closed the report without a name, but your accusation reopened it. ":'O prazo do superintendente já tinha vencido e ele fechara o relatório sem nome, mas a acusação de vocês o reabriu. ';
- if(EN){f=f.replace('Friday, 20th November 1891',en[(d-19)%7]+', '+ordn(n).replace('ST','st').replace('ND','nd').replace('RD','rd').replace('TH','th')+' '+(x?'December':'November')+' 1891').replace('Last night, Thursday,','Last night, '+en[(pv-19)%7]+',');if(e>=2)f=f.replace('You were right. ','You were right. '+ex)}
- else{f=f.replace('sexta-feira, 20 de novembro de 1891',pt[(d-19)%7]+', '+n+' de '+(x?'dezembro':'novembro')+' de 1891').replace('Ontem à noite, quinta-feira,','Ontem à noite, '+pt[(pv-19)%7]+',');if(e>=2)f=f.replace('Vocês tinham razão. ','Vocês tinham razão. '+ex)}
+ if(EN){f=f.replace('Friday, 20th November 1891',en[(d-19)%7]+', '+ordn(n).replace('ST','st').replace('ND','nd').replace('RD','rd').replace('TH','th')+' '+(x?'December':'November')+' 1891').replace('Last night, Thursday,','Last night, '+en[(pv-19)%7]+',');if(e>=1)f=f.replace('You were right. ','You were right. '+ex)}
+ else{f=f.replace('sexta-feira, 20 de novembro de 1891',pt[(d-19)%7]+', '+n+' de '+(x?'dezembro':'novembro')+' de 1891').replace('Ontem à noite, quinta-feira,','Ontem à noite, '+pt[(pv-19)%7]+',');if(e>=1)f=f.replace('Vocês tinham razão. ','Vocês tinham razão. '+ex)}
  return f}
 var WORDKEY=EN?'PENDULUM':'PENDULO';
 document.documentElement.lang=EN?'en':'pt-BR';
@@ -326,9 +329,9 @@ document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle
  q('.eyebrow','Case Nº 01 · The Watchmaker · London, 1891');q('h1','The Telegraph');
  q('.intro','Here the answers from the dossier reach Inspector Lowe. The telegrams come back by the station messenger.');
  q('.tgleg','In the telegrams of the day, the word STOP did the work of a full stop.');
- [['#s1','The vault'],['#s2','The chest'],['#s3','The clock'],['#s4','The bolt'],['#s5','The accusation'],['#sb','Bonus question']].forEach(function(x){q(x[0]+' h2 span:nth-child(2)',x[1])});
+ [['#s1','The vault'],['#s2','The chest'],['#s3','The clock'],['#s4','The plan'],['#s5','The accusation'],['#sb','Bonus question']].forEach(function(x){q(x[0]+' h2 span:nth-child(2)',x[1])});
  document.querySelectorAll('.ck').forEach(function(e){e.textContent='✓ review'});
- q('#s4 p.d','The bolt closed by itself. Now set the same clock: at what hour did Vale set the lock?');
+ q('#s3 p.d','Set the clock to the hour hidden in the diary\'s November entries.');q('#s4 p.d','The bolt has reset. Now set the same clock: what hour does the lock plan show?');
  q('#s5 p.d','Answer the questions. The inspector only accepts the complete accusation.');
  q('label[for=q1]','Who killed Ambrose Vale?');q('#qlt','At what time did he die? Set the clock.');q('#qlp','How did the workshop door end up locked?');
  var op=document.querySelectorAll('#q1 option');op[0].textContent='Choose a name…';
@@ -469,9 +472,10 @@ for(var wi=0;wi<5;wi++)(function(i){
  wset(i,1)})(wi);
 var pl=document.createElement('div');pl.className='pile';pl.innerHTML='<div class="pp p1"></div><div class="pp p2"></div><div class="pp p3"></div><div class="nb"><span>'+tt('nb')+'</span></div>';$('inside').appendChild(pl);$('inside').appendChild(env('A'));
 
+function cardPaper(){var e=document.createElement('div');e.className='env';var i=document.createElement('img');i.src='cartao_chave.jpg';i.alt=EN?'Card with notes':'Cartão com anotações';i.style.objectFit='cover';e.appendChild(i);return e}
 function makeChest(letter){var d=document.createElement('div');d.className='chest2';
  d.innerHTML='<img class="co" src="caixa_aberta.png" alt=""><div class="cenv"></div><img class="cc" src="caixa_fechada.png" alt="'+tt('chestalt')+'"><img class="cf" src="caixa_aberta_frente.png" alt=""><div class="clk"><img class="arc" src="cadeado_arco.png" alt=""><img class="bdy" src="cadeado_corpo.png" alt=""></div>';
- d.querySelector('.cenv').appendChild(env(letter));return d}
+ d.querySelector('.cenv').appendChild(letter==='B'?cardPaper():env(letter));return d}
 function chestOpen(d,instant){if(instant){d.classList.add('nt','unlock','open');setTimeout(function(){d.classList.remove('nt')},80)}else{d.classList.add('unlock');setTimeout(function(){d.classList.add('open')},1000)}}
 var chestB=makeChest('B');$('chestB').appendChild(chestB);
 /* tranca ligada ao relógio */
@@ -497,22 +501,22 @@ function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().
 async function stage2(w,silent){
  var tx=await dec('palavra:'+norm(w),D.palavra);
  if(tx){store.s2=w;save();
-  if(silent){chestOpen(chestB,true);show('o2',tg(tx))}
-  else{chestOpen(chestB);setTimeout(function(){show('o2',snt(tx));nextBtn(2,['b2'])},3800)}return true}
+  if(silent){chestOpen(chestB,true);show('o2',tg(tx));$('o2').appendChild(cardEl())}
+  else{chestOpen(chestB);setTimeout(function(){show('o2',snt(tx));$('o2').appendChild(cardEl());nextBtn(2,['b2'])},3800)}return true}
  if(!silent){chestB.classList.remove('shake');void chestB.offsetWidth;chestB.classList.add('shake');show('o2',snt(tt('e2'),true))}return false}
 async function stage3(m,silent){
  var cs=cand(m);
- for(var i=0;i<cs.length;i++){var t=await dec('mec:'+cs[i],D.mec);
-  if(t){var o=JSON.parse(t);store.s3=m;save();trOpen(true);var box=$('o3');box.innerHTML='';
-   var lbl=document.createElement('div');lbl.className='nlb';lbl.textContent=o.nota;box.appendChild(lbl);var n=document.createElement('div');n.className='note';n.textContent=o.bilhete;box.appendChild(n);
-   addLog('note',{nota:o.nota,bilhete:o.bilhete});box.appendChild(silent?tg(o.tel):snt(o.tel));
-   if(!silent)nextBtn(3,['b3']);return true}}
+ for(var i=0;i<cs.length;i++){var t=await dec('prog:'+cs[i],D.prog_ok);
+  if(t){store.sp=m;store.spk=cs[i];save();trOpen(silent);var box=$('o3');box.innerHTML='';box.appendChild(silent?tg(t):snt(t));var es=document.createElement('div');es.className='envslot';es.appendChild(env('B'));box.appendChild(es);if(!silent)nextBtn(3,['b3']);return true}}
  if(!silent)show('o3',snt(tt('e3'),true));return false}
 async function tryTime(prefix,blob,m){var cs=cand(m);for(var i=0;i<cs.length;i++){var t=await dec(prefix+cs[i],blob);if(t)return cs[i]}return null}
 async function stage4(m,silent){
  var cs=cand(m);
- for(var i=0;i<cs.length;i++){var t=await dec('prog:'+cs[i],D.prog_ok);
-  if(t){store.sp=m;store.spk=cs[i];save();trOpen(silent);var box=$('o4p');box.innerHTML='';box.appendChild(silent?tg(t):snt(t));if(!silent)nextBtn(4,['bp']);return true}}
+ for(var i=0;i<cs.length;i++){var t=await dec('mec:'+cs[i],D.mec);
+  if(t){var o=JSON.parse(t);store.s3=m;save();trOpen(silent);var box=$('o4p');box.innerHTML='';
+   var lbl=document.createElement('div');lbl.className='nlb';lbl.textContent=o.nota;box.appendChild(lbl);var n=document.createElement('div');n.className='note';n.textContent=o.bilhete;box.appendChild(n);
+   addLog('note',{nota:o.nota,bilhete:o.bilhete});box.appendChild(silent?tg(o.tel):snt(o.tel));
+   if(!silent)nextBtn(4,['bp']);return true}}
  if(!silent)show('o4p',snt(tt('e4'),true));return false}
 async function stage5(){
  var who=$('q1').value,r=document.querySelector('input[name=porta]:checked'),door=r&&r.value;
@@ -568,10 +572,10 @@ updLog();
   if(!(await stage1(store.s1,true)))return;markDone(1);unlock(2);revealHints(2);
   if(!store.s2)return;$('i2').value=WORDKEY;
   if(!(await stage2(WORDKEY,true)))return;markDone(2);unlock(3);
-  if(store.s3==null)return;
-  if(!(await stage3(store.s3,true)))return;markDone(3);unlock(4);
   if(store.sp==null)return;
-  if(!(await stage4(store.sp,true)))return;markDone(4);unlock(5);
+  if(!(await stage3(store.sp,true)))return;markDone(3);unlock(4);
+  if(store.s3==null)return;
+  if(!(await stage4(store.s3,true)))return;markDone(4);unlock(5);
  }catch(e){}finally{quiet=false}
 })();
 })();
